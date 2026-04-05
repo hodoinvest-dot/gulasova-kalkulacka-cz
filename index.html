@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Gulášová kalkulačka</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { font-size: 16px; -webkit-text-size-adjust: 100%; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: #FDF6ED;
+  color: #1E0E04;
+  min-height: 100vh;
+  padding: 0;
+  margin: 0;
+}
+
+.wrap {
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 1.5rem 1rem 4rem;
+}
+
+/* HEADER */
+.header {
+  text-align: center;
+  padding: 1.25rem 0 1.75rem;
+}
+.header svg {
+  display: block;
+  width: 48px;
+  height: 48px;
+  margin: 0 auto 0.75rem;
+}
+.header h1 {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: clamp(2rem, 8vw, 2.8rem);
+  font-weight: 900;
+  color: #2C1A0E;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+.header h1 span { color: #C84B11; }
+.header p {
+  font-size: 15px;
+  color: #7A5C42;
+  font-weight: 300;
+  margin-top: 0.5rem;
+}
+
+/* CARD */
+.card {
+  background: #fff;
+  border-radius: 16px;
+  border: 1px solid rgba(139,90,43,0.18);
+  padding: 1.25rem 1.25rem;
+  margin-bottom: 0.875rem;
+}
+.card-title {
+  font-size: 10.5px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.13em;
+  color: #C84B11;
+  margin-bottom: 0.875rem;
+}
+
+/* TYPE BUTTONS — 2x2 grid */
+.type-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.type-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 14px 8px;
+  border: 1.5px solid rgba(139,90,43,0.2);
+  border-radius: 12px;
+  background: #FDF6ED;
+  color: #7A5C42;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  cursor: pointer;
+  text-align: center;
+  line-height: 1.3;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition: border-color .15s, background .15s, color .15s;
+  min-height: 72px;
+}
+.type-btn .icon { font-size: 22px; line-height: 1; }
+.type-btn:active { background: #F5E8D0; }
+.type-btn.active {
+  background: #C84B11;
+  border-color: #C84B11;
+  color: #fff;
+  font-weight: 500;
+}
+
+/* INPUT ROWS */
+.input-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 0;
+  border-bottom: 1px solid rgba(139,90,43,0.13);
+}
+.input-row:last-child { border-bottom: none; }
+.input-lbl { font-size: 15px; color: #1E0E04; font-weight: 400; }
+.input-hint { font-size: 12px; color: #7A5C42; margin-top: 2px; }
+
+/* STEPPER */
+.stepper {
+  display: flex;
+  align-items: stretch;
+  border: 1.5px solid rgba(139,90,43,0.25);
+  border-radius: 12px;
+  overflow: hidden;
+  background: #FDF6ED;
+  flex-shrink: 0;
+}
+.stepper button {
+  width: 44px;
+  height: 48px;
+  background: none;
+  border: none;
+  color: #8B5A2B;
+  font-size: 22px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition: background .12s;
+  flex-shrink: 0;
+  line-height: 1;
+}
+.stepper button:active { background: rgba(200,75,17,0.12); color: #C84B11; }
+.stepper input {
+  width: 72px;
+  height: 48px;
+  border: none;
+  border-left: 1px solid rgba(139,90,43,0.2);
+  border-right: 1px solid rgba(139,90,43,0.2);
+  background: #fff;
+  text-align: center;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 17px;
+  font-weight: 500;
+  color: #1E0E04;
+  outline: none;
+  -moz-appearance: textfield;
+}
+.stepper input::-webkit-outer-spin-button,
+.stepper input::-webkit-inner-spin-button { -webkit-appearance: none; }
+
+/* METRICS — 2x2 on mobile */
+.metrics {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 1.25rem;
+}
+.metric {
+  background: #FDF6ED;
+  border-radius: 12px;
+  padding: 14px 10px;
+  text-align: center;
+}
+.metric-num {
+  display: block;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 24px;
+  font-weight: 700;
+  color: #2C1A0E;
+  line-height: 1;
+}
+.metric-num .unit {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12px;
+  font-weight: 400;
+  color: #7A5C42;
+  margin-left: 2px;
+}
+.metric-name {
+  display: block;
+  font-size: 10px;
+  color: #7A5C42;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  margin-top: 5px;
+}
+
+/* TABLE */
+.ing-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.ing-table thead tr { border-bottom: 1.5px solid rgba(139,90,43,0.2); }
+.ing-table th {
+  text-align: left;
+  font-size: 10.5px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: #7A5C42;
+  padding: 0 0 10px;
+}
+.ing-table th:last-child { text-align: right; }
+.ing-table td {
+  padding: 10px 0;
+  border-bottom: 1px solid rgba(139,90,43,0.1);
+  color: #1E0E04;
+  vertical-align: middle;
+  line-height: 1.4;
+}
+.ing-table td:last-child {
+  text-align: right;
+  font-weight: 500;
+  color: #5C3A1E;
+  white-space: nowrap;
+  padding-left: 8px;
+}
+.ing-table tr:last-child td { border-bottom: none; }
+.ing-table tr.main td { font-weight: 500; color: #2C1A0E; }
+.ing-table tr.main td:last-child { color: #C84B11; }
+
+/* TIP */
+.tip {
+  margin-top: 1.25rem;
+  background: #FFF8F0;
+  border-left: 3px solid #F5A623;
+  border-radius: 0 12px 12px 0;
+  padding: 13px 14px;
+  font-size: 13.5px;
+  color: #5C3A1E;
+  line-height: 1.65;
+  font-style: italic;
+}
+.tip strong {
+  font-style: normal;
+  font-weight: 500;
+  color: #2C1A0E;
+  display: block;
+  margin-bottom: 4px;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+/* FOOTER */
+.footer {
+  text-align: center;
+  margin-top: 2rem;
+  font-size: 11px;
+  color: #7A5C42;
+  opacity: 0.55;
+}
+
+/* Animations */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.header { animation: fadeUp .3s ease both; }
+.card   { animation: fadeUp .38s ease both; }
+.card:nth-child(2) { animation-delay: .05s; }
+.card:nth-child(3) { animation-delay: .10s; }
+.card:nth-child(4) { animation-delay: .15s; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="header">
+    <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M24 4C24 4 14 16 14 26C14 32 18.5 37 24 37C29.5 37 34 32 34 26C34 16 24 4 24 4Z" fill="#C84B11"/>
+      <path d="M24 14C24 14 18 22 18 28C18 31.3 20.7 34 24 34C27.3 34 30 31.3 30 28C30 22 24 14 24 14Z" fill="#F5A623"/>
+      <path d="M24 22C24 22 21 26 21 29C21 30.7 22.3 32 24 32C25.7 32 27 30.7 27 29C27 26 24 22 24 22Z" fill="#FDF6ED"/>
+    </svg>
+    <h1>Gulášová <span>kalkulačka</span></h1>
+    <p>Přepočet ingrediencí na přesný počet porcí</p>
+  </header>
+
+  <!-- TYP GULÁŠE -->
+  <div class="card">
+    <div class="card-title">Typ guláše</div>
+    <div class="type-grid">
+      <button class="type-btn active" data-type="hovezi" onclick="setType(this)">
+        <span class="icon">🐂</span>Klasický hovězí
+      </button>
+      <button class="type-btn" data-type="veprovy" onclick="setType(this)">
+        <span class="icon">🐷</span>Vepřový
+      </button>
+      <button class="type-btn" data-type="zverina" onclick="setType(this)">
+        <span class="icon">🦌</span>Zvěřina
+      </button>
+      <button class="type-btn" data-type="vegansky" onclick="setType(this)">
+        <span class="icon">🌿</span>Veganský
+      </button>
+    </div>
+  </div>
+
+  <!-- NASTAVENÍ -->
+  <div class="card">
+    <div class="card-title">Nastavení</div>
+    <div class="input-row">
+      <div>
+        <div class="input-lbl">Počet porcí</div>
+        <div class="input-hint">Celkový počet hostů</div>
+      </div>
+      <div class="stepper">
+        <button type="button" onclick="adj('porce',-5)">−</button>
+        <input type="number" id="porce" value="10" min="1" max="500" inputmode="numeric" oninput="calc()">
+        <button type="button" onclick="adj('porce',5)">+</button>
+      </div>
+    </div>
+    <div class="input-row">
+      <div>
+        <div class="input-lbl">Velikost porce</div>
+        <div class="input-hint">Objem jedné porce v ml</div>
+      </div>
+      <div class="stepper">
+        <button type="button" onclick="adj('porce-ml',-50)">−</button>
+        <input type="number" id="porce-ml" value="350" min="150" max="600" inputmode="numeric" oninput="calc()">
+        <button type="button" onclick="adj('porce-ml',50)">+</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- VÝSLEDKY -->
+  <div class="card">
+    <div class="card-title">Výsledky</div>
+
+    <div class="metrics">
+      <div class="metric">
+        <span class="metric-num" id="r-total">—<span class="unit">l</span></span>
+        <span class="metric-name">Celkový objem</span>
+      </div>
+      <div class="metric">
+        <span class="metric-num" id="r-meat">—<span class="unit">kg</span></span>
+        <span class="metric-name">Maso / základ</span>
+      </div>
+      <div class="metric">
+        <span class="metric-num" id="r-onion">—<span class="unit">kg</span></span>
+        <span class="metric-name">Cibule</span>
+      </div>
+      <div class="metric">
+        <span class="metric-num" id="r-water">—<span class="unit">l</span></span>
+        <span class="metric-name">Vývar / voda</span>
+      </div>
+    </div>
+
+    <table class="ing-table">
+      <thead>
+        <tr><th>Ingredience</th><th>Množství</th></tr>
+      </thead>
+      <tbody id="ing-body"></tbody>
+    </table>
+
+    <div class="tip">
+      <strong>Kuchařský tip</strong>
+      <span id="tip-text"></span>
+    </div>
+  </div>
+
+  <div class="footer">Gulášová kalkulačka — kotlik.sk</div>
+
+</div>
+
+<script>
+var RECIPES = {
+  hovezi: {
+    meatLabel: "Hovězí (plec / kříž)",
+    perLiter: {
+      meat: 0.28, onion: 0.22, water: 0.85,
+      extras: [
+        {n:"Rajčatový protlak",    v:0.040, u:"kg"},
+        {n:"Paprika mletá sladká", v:6,     u:"g"},
+        {n:"Paprika mletá pálivá", v:2,     u:"g"},
+        {n:"Kmín celý",            v:3,     u:"g"},
+        {n:"Česnek",               v:2,     u:"stroužky"},
+        {n:"Olej / sádlo",         v:0.030, u:"l"},
+        {n:"Sůl, černý pepř",      v:null,  u:"dle chuti"}
+      ]
+    },
+    tip: "Cibuli osmahni na sádle nebo oleji do zlatova – to je základ chuti. Maso nakrájej na kostky 3×3 cm a opeč ho na vysoké teplotě před dušením."
+  },
+  veprovy: {
+    meatLabel: "Vepřové (krkovice / plec)",
+    perLiter: {
+      meat: 0.26, onion: 0.20, water: 0.80,
+      extras: [
+        {n:"Červená paprika čerstvá", v:0.05,  u:"kg"},
+        {n:"Rajčatový protlak",       v:0.035, u:"kg"},
+        {n:"Paprika mletá",           v:6,     u:"g"},
+        {n:"Majoránka",               v:3,     u:"g"},
+        {n:"Česnek",                  v:2,     u:"stroužky"},
+        {n:"Olej",                    v:0.03,  u:"l"},
+        {n:"Sůl, černý pepř",         v:null,  u:"dle chuti"}
+      ]
+    },
+    tip: "Vepřové se vaří rychleji než hovězí — stačí 1–1,5 hod. dušení. Červená čerstvá paprika dodá barvu a sladkost."
+  },
+  zverina: {
+    meatLabel: "Zvěřina (jelen, divočák, srnec)",
+    perLiter: {
+      meat: 0.30, onion: 0.20, water: 0.90,
+      extras: [
+        {n:"Červené víno",      v:0.08, u:"l"},
+        {n:"Brusinkový džem",   v:0.03, u:"kg"},
+        {n:"Bobkový list",      v:1,    u:"ks"},
+        {n:"Nové koření",       v:3,    u:"ks"},
+        {n:"Česnek",            v:3,    u:"stroužky"},
+        {n:"Tymián čerstvý",    v:3,    u:"g"},
+        {n:"Olej / slanina",    v:0.03, u:"l"}
+      ]
+    },
+    tip: "Zvěřinu doporučuji marinovat 24 hodin v červeném víně s bylinkami. Víno přidej i během vaření — dá masu hloubku a odstraní divokou vůni."
+  },
+  vegansky: {
+    meatLabel: "Seitan / žampiony / čočka",
+    perLiter: {
+      meat: 0.22, onion: 0.25, water: 0.88,
+      extras: [
+        {n:"Červená paprika",          v:0.07, u:"kg"},
+        {n:"Rajčata loupaná (plech)",   v:0.08, u:"kg"},
+        {n:"Paprika mletá sladká",     v:7,    u:"g"},
+        {n:"Kmín římský",              v:3,    u:"g"},
+        {n:"Česnek",                   v:3,    u:"stroužky"},
+        {n:"Olej",                     v:0.03, u:"l"},
+        {n:"Sůl, černý pepř",          v:null, u:"dle chuti"}
+      ]
+    },
+    tip: "Seitan přidej až v posledních 20 minutách, aby se nerozpadl. Sušené žampiony dodají guláši přirozenou umami hloubku."
+  }
+};
+
+var currentType = "hovezi";
+
+function setType(btn) {
+  document.querySelectorAll(".type-btn").forEach(function(b) { b.classList.remove("active"); });
+  btn.classList.add("active");
+  currentType = btn.dataset.type;
+  calc();
+}
+
+function adj(id, delta) {
+  var el = document.getElementById(id);
+  var limits = id === "porce" ? [1, 500] : [150, 600];
+  el.value = Math.max(limits[0], Math.min(limits[1], (parseInt(el.value) || 0) + delta));
+  calc();
+}
+
+function fmt(v, dec) {
+  if (v === null) return "—";
+  return parseFloat(v.toFixed(dec)).toString();
+}
+
+function calc() {
+  var porce   = Math.max(1,   parseInt(document.getElementById("porce").value)    || 1);
+  var ml      = Math.max(150, parseInt(document.getElementById("porce-ml").value) || 350);
+  var r   = RECIPES[currentType];
+  var pl  = r.perLiter;
+  var lit = (porce * ml) / 1000;
+
+  var meat  = lit * pl.meat;
+  var onion = lit * pl.onion;
+  var water = lit * pl.water;
+
+  function setM(id, val, unit, dec) {
+    document.getElementById(id).innerHTML =
+      fmt(val, dec) + '<span class="unit">' + unit + '</span>';
+  }
+  setM("r-total", lit,   "l",  1);
+  setM("r-meat",  meat,  "kg", 2);
+  setM("r-onion", onion, "kg", 2);
+  setM("r-water", water, "l",  1);
+
+  var rows = [
+    {n: r.meatLabel,    v: meat,  u:"kg", dec:2, main:true},
+    {n: "Cibule",       v: onion, u:"kg", dec:2, main:true},
+    {n: "Vývar / voda", v: water, u:"l",  dec:1, main:true}
+  ];
+  pl.extras.forEach(function(e) {
+    if (e.v === null) {
+      rows.push({n:e.n, v:null, u:e.u, dec:0, main:false});
+    } else {
+      var isCount = ["g","ks","stroužky"].indexOf(e.u) !== -1;
+      rows.push({n:e.n, v:lit*e.v, u:e.u, dec:isCount?0:2, main:false});
+    }
+  });
+
+  document.getElementById("ing-body").innerHTML = rows.map(function(row) {
+    var val = row.v === null ? "—" : fmt(row.v, row.dec) + "\u00a0" + row.u;
+    var cls = row.main ? ' class="main"' : '';
+    return "<tr" + cls + "><td>" + row.n + "</td><td>" + val + "</td></tr>";
+  }).join("");
+
+  document.getElementById("tip-text").textContent = RECIPES[currentType].tip;
+}
+
+calc();
+</script>
+</body>
+</html>
