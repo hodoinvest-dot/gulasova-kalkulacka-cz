@@ -1,0 +1,1 @@
+# gulasova-kalkulacka-cz
